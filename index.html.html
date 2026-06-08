@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0d0d0d;--bg2:#141414;--bg3:#1a1a1a;--bg4:#212121;
+  --accent:#ff4500;--text:#f5f0eb;--text2:#888;--text3:#444;
+  --border:#2a2a2a;--day-color:#ff4500;
+  --push:#ff4500;--pull:#00bfff;--shoulders:#e8c547;--leg:#a855f7;--rest:#333;
+}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh}
+
+.hdr{background:var(--bg2);border-bottom:1px solid var(--border);padding:13px 18px;position:sticky;top:0;z-index:200}
+.hdr-inner{display:flex;align-items:center;justify-content:space-between;max-width:740px;margin:0 auto}
+.logo{font-family:'Bebas Neue',sans-serif;font-size:19px;letter-spacing:2px;color:var(--accent)}
+.logo small{color:var(--text2);font-size:11px;font-family:'DM Sans',sans-serif;letter-spacing:0;display:block;font-weight:300;margin-top:1px}
+.today-chip{background:var(--bg3);border:1px solid var(--border);border-radius:20px;padding:4px 12px;font-size:12px;color:var(--text2)}
+.today-chip b{color:var(--text);font-weight:500}
+
+.nav-wrap{background:var(--bg2);border-bottom:1px solid var(--border);padding:10px 18px}
+.day-nav{display:flex;gap:5px;max-width:740px;margin:0 auto;overflow-x:auto;scrollbar-width:none}
+.day-nav::-webkit-scrollbar{display:none}
+.day-btn{flex:0 0 auto;padding:6px 11px;border-radius:8px;border:1px solid var(--border);background:var(--bg3);cursor:pointer;text-align:center;min-width:64px;transition:border-color .15s}
+.day-btn .dn{font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px}
+.day-btn .dd{font-size:13px;font-weight:600;color:var(--text2);margin-top:1px}
+.day-btn .dt{font-size:9px;margin-top:3px;padding:2px 5px;border-radius:3px;font-weight:700;letter-spacing:.3px;display:inline-block}
+.day-btn.active{border-color:var(--day-color)}
+.day-btn.active .dd{color:var(--text)}
+
+.content{max-width:740px;margin:0 auto;padding:16px 18px 80px}
+
+.day-hdr{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid var(--border)}
+.day-name{font-family:'Bebas Neue',sans-serif;font-size:30px;letter-spacing:2px;line-height:1}
+.day-sub{font-size:12px;color:var(--text2);margin-top:4px}
+.day-badge{padding:5px 11px;border-radius:5px;font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase}
+
+/* SCIENCE BADGE */
+.science-bar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.sci-chip{background:var(--bg3);border:1px solid var(--border);border-radius:20px;padding:4px 10px;font-size:10px;color:var(--text2);display:flex;align-items:center;gap:4px}
+.sci-chip b{color:var(--text);font-weight:600}
+
+/* TIMER OVERLAY */
+.timer-overlay{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:500;display:flex;flex-direction:column;align-items:center;justify-content:center;display:none}
+.timer-overlay.active{display:flex}
+.timer-title{font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:2px;color:var(--text2);margin-bottom:8px;text-transform:uppercase}
+.timer-ex{font-size:14px;color:var(--text2);margin-bottom:32px;max-width:280px;text-align:center;line-height:1.5}
+.timer-ring{position:relative;width:180px;height:180px;margin-bottom:28px}
+.timer-ring svg{position:absolute;top:0;left:0;transform:rotate(-90deg)}
+.timer-ring circle{fill:none;stroke-width:6}
+.timer-track{stroke:var(--bg3)}
+.timer-prog{stroke:var(--day-color);stroke-linecap:round;transition:stroke-dashoffset .5s linear;stroke-dasharray:502;stroke-dashoffset:0}
+.timer-count{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.timer-num{font-family:'Bebas Neue',sans-serif;font-size:54px;line-height:1;color:var(--text)}
+.timer-label{font-size:11px;color:var(--text2);letter-spacing:1px;text-transform:uppercase;margin-top:2px}
+.timer-btns{display:flex;gap:12px}
+.tbtn{padding:10px 22px;border-radius:8px;border:1px solid var(--border);background:var(--bg3);color:var(--text);font-size:13px;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .15s}
+.tbtn:hover{border-color:var(--day-color)}
+.tbtn.primary{background:var(--day-color);color:#fff;border-color:var(--day-color);font-weight:600}
+
+/* STATS */
+.stats-bar{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px}
+.stat{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:10px 8px;text-align:center}
+.stat .sv{font-family:'Bebas Neue',sans-serif;font-size:22px}
+.stat .sl{font-size:9px;color:var(--text2);text-transform:uppercase;letter-spacing:.3px;margin-top:1px}
+
+/* WARMUP */
+.sec-label{font-size:10px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:var(--text3);margin-bottom:8px}
+.warmup-list{display:flex;flex-direction:column;gap:6px;margin-bottom:16px}
+.wu-item{background:var(--bg3);border:1px solid var(--border);border-left:3px solid var(--day-color);border-radius:10px;padding:9px 13px;display:flex;justify-content:space-between;align-items:center}
+.wu-n{font-size:13px;font-weight:500}
+.wu-d{font-size:11px;color:var(--text2);margin-top:2px}
+.wu-t{font-size:11px;color:var(--day-color);font-weight:600;white-space:nowrap;margin-left:12px}
+
+/* EXERCISE */
+.ex-card{background:var(--bg3);border:1px solid var(--border);border-radius:12px;margin-bottom:9px;overflow:hidden;transition:border-color .15s}
+.ex-card.expanded{border-color:var(--day-color)}
+.ex-hdr{padding:12px 14px;display:flex;align-items:center;gap:10px;cursor:pointer}
+.ex-num{font-family:'Bebas Neue',sans-serif;font-size:16px;color:var(--text3);min-width:22px}
+.ex-info{flex:1;min-width:0}
+.ex-name{font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ex-meta{font-size:11px;color:var(--text3);margin-top:2px}
+.ex-right{display:flex;align-items:center;gap:8px}
+.ex-prg{font-size:11px}
+.chev{color:var(--text3);transition:transform .2s;font-size:11px}
+.ex-card.expanded .chev{transform:rotate(180deg)}
+
+.sets-area{padding:0 14px 12px;display:none}
+.ex-card.expanded .sets-area{display:block}
+.sets-th{display:grid;grid-template-columns:22px 1fr 1fr 34px;gap:6px;padding-bottom:6px;border-bottom:1px solid var(--border);margin-bottom:6px}
+.sets-th span{font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px}
+.sets-th span:last-child{text-align:center}
+.set-row{display:grid;grid-template-columns:22px 1fr 1fr 34px;gap:6px;align-items:center;margin-bottom:5px}
+.sn{font-family:'Bebas Neue',sans-serif;font-size:14px;color:var(--text3)}
+.si{background:var(--bg4);border:1px solid var(--border);border-radius:6px;padding:7px 8px;color:var(--text);font-size:13px;font-family:'DM Sans',sans-serif;width:100%;-moz-appearance:textfield;transition:border-color .15s}
+.si::-webkit-outer-spin-button,.si::-webkit-inner-spin-button{-webkit-appearance:none}
+.si:focus{outline:none;border-color:var(--day-color)}
+.si::placeholder{color:var(--text3)}
+.schk{width:28px;height:28px;border-radius:6px;border:1px solid var(--border);background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;margin:0 auto;transition:all .15s;color:var(--text3);font-size:13px}
+.schk.on{background:var(--day-color);border-color:var(--day-color);color:#fff;font-weight:700}
+.ex-tip{font-size:11px;color:var(--text2);margin-top:8px;padding-top:8px;border-top:1px solid var(--border);line-height:1.5}
+
+/* PESO RECOM */
+.peso-box{margin-top:8px;padding:9px 11px;border-radius:7px;font-size:12px;line-height:1.5;display:none}
+.peso-box.up{background:rgba(255,69,0,.07);border:1px solid rgba(255,69,0,.2);color:#ff4500}
+.peso-box.keep{background:rgba(0,191,255,.07);border:1px solid rgba(0,191,255,.2);color:#00bfff}
+.peso-box.down{background:rgba(232,197,71,.07);border:1px solid rgba(232,197,71,.2);color:#e8c547}
+.peso-box.visible{display:block}
+.peso-btn{margin-top:8px;padding:7px 11px;background:transparent;border:1px dashed var(--border);border-radius:7px;cursor:pointer;font-size:11px;color:var(--text2);width:100%;text-align:left;transition:all .15s;display:flex;align-items:center;gap:6px}
+.peso-btn:hover{border-color:var(--day-color);color:var(--text)}
+
+/* MOTIV BANNER */
+.motiv{background:rgba(255,69,0,.04);border:1px solid rgba(255,69,0,.12);border-left:3px solid var(--day-color);border-radius:10px;padding:11px 13px;margin-bottom:14px;cursor:pointer;position:relative;transition:border-color .15s}
+.motiv:hover{border-color:rgba(255,69,0,.3)}
+.motiv-ttl{font-size:13px;font-weight:600;color:var(--text);margin-bottom:2px}
+.motiv-txt{font-size:12px;color:var(--text2);line-height:1.6;font-style:italic}
+.motiv-ref{position:absolute;right:10px;top:9px;font-size:10px;color:var(--text3);background:var(--bg3);border:1px solid var(--border);border-radius:4px;padding:2px 6px}
+
+/* REST */
+.rest-view{text-align:center;padding:28px 10px}
+.rest-icon{font-size:42px;margin-bottom:10px}
+.rest-title{font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:2px;color:var(--text2)}
+.rest-sub{font-size:12px;color:var(--text3);margin-top:8px;line-height:1.8}
+
+.finish-btn{width:100%;padding:13px;background:var(--day-color);color:#fff;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:700;letter-spacing:.5px;border:none;border-radius:10px;cursor:pointer;margin-top:14px;text-transform:uppercase;transition:opacity .15s}
+.finish-btn:hover{opacity:.85}
+
+/* IA SECTION */
+.ia-section{margin-top:16px;border-top:1px solid var(--border);padding-top:16px}
+.ia-sec-title{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--text3);margin-bottom:10px}
+.ia-cards{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.ia-card{background:var(--bg4);border:1px solid var(--border);border-radius:10px;padding:10px 12px;cursor:pointer;transition:all .15s;display:flex;align-items:flex-start;gap:8px}
+.ia-card:hover{border-color:var(--day-color);background:var(--bg3)}
+.ia-card .ic{font-size:18px;flex-shrink:0}
+.ia-card .il{font-size:12px;font-weight:500;color:var(--text)}
+.ia-card .is{font-size:10px;color:var(--text2);margin-top:2px}
+.ia-resp-box{background:var(--bg4);border:1px solid var(--border);border-radius:10px;padding:13px;min-height:70px;font-size:13px;color:var(--text);line-height:1.7;display:none}
+.ia-resp-box.visible{display:block}
+.ia-resp-box b,.ia-resp-box strong{color:var(--day-color);font-weight:600}
+.ia-dismiss{font-size:11px;color:var(--text3);margin-top:8px;text-align:right;cursor:pointer}
+.ia-dismiss:hover{color:var(--text2)}
+
+/* REST BUTTON */
+.rest-day-btn{width:100%;padding:12px;background:transparent;border:1px dashed #444;border-radius:10px;color:var(--text2);font-family:'DM Sans',sans-serif;font-size:12px;font-weight:500;cursor:pointer;margin-top:10px;display:flex;align-items:center;justify-content:center;gap:7px;transition:all .2s}
+.rest-day-btn:hover{border-color:#ff4500;color:#ff4500;background:rgba(255,69,0,.06)}
+
+/* DISPLACED */
+.displaced-banner{background:rgba(255,69,0,.05);border:1px solid rgba(255,69,0,.18);border-left:3px solid var(--day-color);border-radius:10px;padding:10px 13px;margin-bottom:14px;display:flex;align-items:center;gap:10px}
+.displaced-banner .db-icon{font-size:18px;flex-shrink:0}
+.displaced-banner .db-text{font-size:12px;color:var(--text2);line-height:1.5}
+.displaced-banner .db-text strong{color:var(--day-color);font-weight:600}
+
+.rest-override{background:rgba(255,69,0,.05);border:1px solid rgba(255,69,0,.2);border-left:3px solid #ff4500;border-radius:10px;padding:10px 13px;margin-bottom:14px;display:flex;align-items:center;gap:10px}
+.rest-override .ro-icon{font-size:18px;flex-shrink:0}
+.rest-override .ro-text{font-size:12px;color:var(--text2);line-height:1.5}
+.rest-override .ro-text strong{color:#ff4500}
+.rest-override .ro-undo{font-size:11px;color:var(--text3);cursor:pointer;margin-top:4px;display:block}
+.rest-override .ro-undo:hover{color:#ff4500}
+
+.day-btn .displaced-dot{width:5px;height:5px;border-radius:50%;background:var(--accent);margin:3px auto 0;display:none}
+.day-btn.has-displaced .displaced-dot{display:block}
+</style>
+</head>
+<body>
+
+<!-- TIMER OVERLAY -->
+<div class="timer-overlay" id="timerOverlay">
+  <div class="timer-title">⏱ Descansando</div>
+  <div class="timer-ex" id="timerExName"></div>
+  <div class="timer-ring">
+    <svg width="180" height="180" viewBox="0 0 180 180">
+      <circle class="timer-track" cx="90" cy="90" r="80"/>
+      <circle class="timer-prog" id="timerCircle" cx="90" cy="90" r="80"/>
+    </svg>
+    <div class="timer-count">
+      <div class="timer-num" id="timerNum">3:00</div>
+      <div class="timer-label">minutos</div>
+    </div>
+  </div>
+  <div class="timer-btns">
+    <button class="tbtn" onclick="skipTimer()">Saltar</button>
+    <button class="tbtn" onclick="pauseTimer()" id="pauseBtn">Pausar</button>
+    <button class="tbtn primary" onclick="addTime(60)">+1 min</button>
+  </div>
+</div>
+
+<div class="hdr">
+  <div class="hdr-inner">
+    <div class="logo">PROPFIT TRAIN<small>Hipertrofia Máxima · 5 días · IA Coach</small></div>
+    <div class="today-chip">Hoy: <b id="todayLabel">—</b></div>
+  </div>
+</div>
+<div class="nav-wrap"><div class="day-nav" id="dayNav"></div></div>
+<div class="content" id="mainContent"></div>
+
+<script>
+// ============================================================
+// RUTINA DISEÑADA PARA HIPERTROFIA MÁXIMA — NICO
+// Basada en: Schoenfeld et al. 2017 — mínimo 10 series/músculo/semana
+// Frecuencia 2x por músculo, recuperación respetada por músculo
+//
+// Lun: Empuje A  — Pecho + Tríceps          (pecho 5 series, tríceps 5)
+// Mar: Tirón A   — Espalda + Bíceps         (espalda 5-6, bíceps 5)
+// Mié: Hombros + Pierna — Deltoides + Pierna suave
+// Jue: Empuje B  — Pecho + Hombro ant + Tríceps (pecho 5, hombro 4, tríceps 5)
+// Vie: Tirón B   — Espalda + Bíceps + Hombro posterior
+//
+// RECUPERACIÓN:
+// Pecho:   Lun → Jue = 72h ✅
+// Espalda: Mar → Vie = 72h ✅
+// Bíceps:  Mar → Vie = 72h ✅
+// Tríceps: Lun → Jue = 72h ✅
+// Hombros: Mié → Jue/Vie = 24-48h ✅ (hombro es músculo pequeño, 24-48h suficiente)
+// Pierna:  Mié = 1x/semana ✅ (sesión suave, sin carga lumbar)
+// ============================================================
+
+const DAYS=[
+  // ── LUNES — EMPUJE A ──────────────────────────────────────
+  {key:'lun',name:'Lunes',type:'push',label:'Empuje A',
+   muscles:'Pecho · Tríceps',color:'#ff4500',
+   sciencia:{series:'10 series/sem pecho · 10 series/sem tríceps',freq:'2x semana',rec:'72h hasta Jue'},
+   warmup:[
+     {name:'Rotación de hombros hacia atrás',desc:'20 círculos, activa manguito rotador',time:'20 reps'},
+     {name:'Press en polea baja liviano',desc:'40% del peso, activa pecho sin fatigar',time:'15 reps'},
+     {name:'Extensiones tríceps en polea',desc:'Peso mínimo, activa el codo',time:'15 reps'},
+   ],
+   exercises:[
+     {name:'Press de banca plano mancuernas',sets:4,reps:'8-10',muscle:'Pecho',note:'Mayor rango que barra. Baja hasta sentir estiramiento profundo en el pecho. Escápulas retraídas. Sube explosivo, baja en 3s. NÚCLEO DE LA SESIÓN.'},
+     {name:'Press de banca inclinado 30°',sets:3,reps:'10-12',muscle:'Pecho superior',note:'Inclinación baja — 30° máximo. Más inclinación = hombros, no pecho. Pecho superior es lo que da volumen visible.'},
+     {name:'Aperturas en cable cruzado',sets:3,reps:'12-15',muscle:'Pecho',note:'Tensión constante en todo el rango. Estiramiento completo. Mejor que pec deck para activación total del pectoral.'},
+     {name:'Tríceps polea alta — agarre V',sets:4,reps:'12-15',muscle:'Tríceps',note:'Codos pegados al cuerpo siempre. Separa el agarre abajo para máxima contracción. Baja lento.'},
+     {name:'Press francés mancuerna un brazo',sets:3,reps:'10-12',muscle:'Tríceps cabeza larga',note:'Un brazo a la vez = más rango y concentración. La cabeza larga del tríceps es la más grande — este ejercicio la activa directamente.'},
+   ]},
+
+  // ── MARTES — TIRÓN A ─────────────────────────────────────
+  {key:'mar',name:'Martes',type:'pull',label:'Tirón A',
+   muscles:'Espalda · Bíceps',color:'#00bfff',
+   sciencia:{series:'11 series/sem espalda · 10 series/sem bíceps',freq:'2x semana',rec:'72h hasta Vie'},
+   warmup:[
+     {name:'Cat-cow en el suelo',desc:'Movilidad espinal sin carga',time:'10 reps'},
+     {name:'Jalones en polea liviano',desc:'40% peso, activa dorsales',time:'15 reps'},
+     {name:'Rotación externa en polea con cuerda',desc:'Activa manguito rotador',time:'12 reps/lado'},
+   ],
+   exercises:[
+     {name:'Jalones al pecho — agarre amplio',sets:4,reps:'8-10',muscle:'Dorsal',note:'Pecho hacia la barra. Sin columpio ni rebote. Codos hacia abajo y atrás. Es el ejercicio principal de espalda ancha — es lo que te da la V.'},
+     {name:'Remo en máquina sentado — agarre neutro',sets:4,reps:'10-12',muscle:'Espalda media',note:'Sin carga lumbar ✓ Agarre neutro activa romboides y dorsal medio. Codos pegados al cuerpo. Pausa de 1s al final del recorrido.'},
+     {name:'Face pulls en polea — cuerda',sets:3,reps:'15-20',muscle:'Deltoides posterior · Manguito',note:'OBLIGATORIO para ti. Equilibra el manguito, protege el hombro izquierdo, mejora postura. No te lo saltes nunca.'},
+     {name:'Curl barra EZ',sets:3,reps:'10-12',muscle:'Bíceps',note:'Codos fijos al cuerpo. Baja en 3s controlado. La EZ reduce estrés en la muñeca vs barra recta. Aprieta fuerte arriba.'},
+     {name:'Curl martillo alterno mancuerna',sets:3,reps:'12-14',muscle:'Bíceps · Braquial',note:'El braquial empuja el bíceps hacia afuera visualmente — hace los brazos más gruesos. Lento en la bajada, sin impulso.'},
+     {name:'Curl concentrado',sets:2,reps:'12-15',muscle:'Bíceps pico',note:'Aislamiento total. Codo apoyado en la rodilla. Este ejercicio desarrolla el pico del bíceps — el que se ve en la pose de flex.'},
+   ]},
+
+  // ── MIÉRCOLES — HOMBROS + PIERNA ─────────────────────────
+  {key:'mie',name:'Miércoles',type:'shoulders',label:'Hombros + Pierna',
+   muscles:'Deltoides 360° · Pierna suave',color:'#e8c547',
+   sciencia:{series:'14 series/sem hombros',freq:'3x semana (hombros)',rec:'24-48h (músculo pequeño)'},
+   warmup:[
+     {name:'Rotación externa en polea baja',desc:'Sin peso, activa manguito rotador',time:'15 reps/lado'},
+     {name:'Caminata en cinta plana',desc:'5 min activación pierna sin carga lumbar',time:'5 min'},
+     {name:'Press Arnold muy liviano',desc:'Mancuernas livianas, activación deltoides',time:'12 reps'},
+   ],
+   exercises:[
+     {name:'Press Arnold mancuernas',sets:4,reps:'10-12',muscle:'Deltoides completo',note:'El ejercicio de hombros más completo — activa los 3 haces. Rotación completa de palmas. Máximo rango de movimiento. Core apretado siempre.'},
+     {name:'Elevaciones laterales en cable',sets:4,reps:'15-20',muscle:'Deltoides lateral',note:'Cable da tensión constante vs mancuerna. El deltoides lateral es lo que da anchura visual. 4 series porque es tu prioridad estética. Peso moderado, sin impulso.'},
+     {name:'Pájaros en polea / Reverse fly',sets:3,reps:'15-20',muscle:'Deltoides posterior',note:'El hombro posterior más trabajado = mejor postura y hombros que se ven grandes desde todos los ángulos. Codos ligeramente flexionados.'},
+     {name:'Elevaciones frontales alternas mancuerna',sets:3,reps:'12-14',muscle:'Deltoides anterior',note:'Sin impulso. Solo hasta la horizontal — no más alto. El deltoides anterior también trabaja en todos los press, así que no necesita mucho volumen extra.'},
+     {name:'Prensa de pierna',sets:4,reps:'10-12',muscle:'Cuádriceps · Glúteo',note:'Sin carga lumbar ✓ Pies al centro. Nunca bloquees la rodilla arriba. No despegues los glúteos del asiento. Baja en 3s.'},
+     {name:'Curl femoral tumbado en máquina',sets:3,reps:'12-15',muscle:'Femoral',note:'Tumbado = cero estrés lumbar ✓ Trabaja el femoral completo. Baja lento sin soltar el peso de golpe.'},
+     {name:'Abductora en máquina sentado',sets:3,reps:'15-20',muscle:'Glúteo medio',note:'Estabiliza pelvis y cadera. Peso ligero, rango completo. Sin rebote entre reps.'},
+   ]},
+
+  // ── JUEVES — EMPUJE B ────────────────────────────────────
+  {key:'jue',name:'Jueves',type:'push',label:'Empuje B',
+   muscles:'Pecho · Hombro anterior · Tríceps',color:'#ff4500',
+   sciencia:{series:'2da frecuencia pecho · 2da tríceps · hombros extra',freq:'2x semana',rec:'72h desde Lun'},
+   warmup:[
+     {name:'Rotación de hombros',desc:'20 círculos hacia atrás, activa manguito',time:'20 reps'},
+     {name:'Aperturas en polea baja liviano',desc:'Activa pecho sin fatigar',time:'15 reps'},
+     {name:'Press Arnold muy liviano',desc:'Activa deltoides anterior',time:'12 reps'},
+   ],
+   exercises:[
+     {name:'Press de banca plano con barra',sets:4,reps:'8-10',muscle:'Pecho',note:'Segunda frecuencia de pecho. Cambiamos a barra para variar el estímulo. Escápulas retraídas siempre. Baja en 3s, sube explosivo. Agarre a la anchura de hombros.'},
+     {name:'Press inclinado mancuernas 30°',sets:3,reps:'10-12',muscle:'Pecho superior',note:'Segunda frecuencia de pecho superior. Varía respecto al lunes porque hoy es mancuernas. Mayor rango y estiramiento que barra.'},
+     {name:'Press militar mancuernas sentado',sets:4,reps:'8-10',muscle:'Deltoides anterior',note:'Core apretado. Sin hiperextender la lumbar. Este ejercicio desarrolla el hombro anterior y da volumen frontal. Baja hasta que el codo quede a 90°.'},
+     {name:'Elevaciones laterales mancuerna',sets:3,reps:'12-15',muscle:'Deltoides lateral',note:'Segunda frecuencia lateral hoy + tercera en viernes. Es tu músculo prioritario — más volumen aquí que en cualquier otro. Sin impulso del trapecio.'},
+     {name:'Tríceps extensión overhead agarre V',sets:3,reps:'12-15',muscle:'Tríceps cabeza larga',note:'Segunda frecuencia tríceps. La cabeza larga se activa mejor por encima de la cabeza. Codos fijos, sin abrir los brazos. Estiramiento profundo abajo.'},
+     {name:'Tríceps polea agarre cuerda',sets:3,reps:'12-15',muscle:'Tríceps',note:'Separar la cuerda al final del recorrido para máxima contracción. Codos al cuerpo siempre. Segunda frecuencia tríceps de la semana.'},
+   ]},
+
+  // ── VIERNES — TIRÓN B ────────────────────────────────────
+  {key:'vie',name:'Viernes',type:'pull',label:'Tirón B',
+   muscles:'Espalda · Bíceps · Deltoides posterior',color:'#00bfff',
+   sciencia:{series:'2da frecuencia espalda · 2da bíceps · hombros posterior',freq:'2x semana',rec:'72h desde Mar'},
+   warmup:[
+     {name:'Apertura en polea baja liviana',desc:'Activa pectorales y hombros',time:'15 reps'},
+     {name:'Jalón polea agarre neutro liviano',desc:'Activa dorsales',time:'12 reps'},
+     {name:'Rotación de torso sin peso',desc:'Movilidad torácica',time:'10 reps/lado'},
+   ],
+   exercises:[
+     {name:'Jalones agarre neutro estrecho',sets:4,reps:'10-12',muscle:'Dorsal · Romboides',note:'Segunda frecuencia de espalda. Agarre neutro trabaja más el dorsal inferior y romboides vs agarre amplio del martes. Variación = más fibras reclutadas.'},
+     {name:'Remo mancuerna un brazo',sets:3,reps:'10-12',muscle:'Espalda · Dorsal',note:'Apoya rodilla y mano en el banco. Espalda completamente neutral. Codo hacia atrás y arriba. Gran ejercicio de masa de espalda sin carga lumbar directa.'},
+     {name:'Remo en polea alta agarre amplio',sets:3,reps:'12-15',muscle:'Espalda media · Trapecio',note:'Codos hacia afuera. Trabaja espalda media y trapecio que da grosor de espalda visto de perfil.'},
+     {name:'Curl unilateral en polea baja',sets:3,reps:'12-15',muscle:'Bíceps',note:'Segunda frecuencia bíceps. Polea da tensión constante en todo el rango vs mancuerna. Gira la muñeca en la contracción. Un brazo a la vez = mejor conexión muscular.'},
+     {name:'Curl araña en banco inclinado',sets:3,reps:'10-12',muscle:'Bíceps pico',note:'Banco inclinado estira el bíceps en la posición inicial — más rango, más estímulo. Excelente para desarrollar el pico. Baja lento en 3s.'},
+     {name:'Hiperextensiones en máquina',sets:3,reps:'15-20',muscle:'Lumbar · Glúteo',note:'Solo máquina sin peso adicional ✓ Refuerza lumbar suavemente. Contracción de glúteo arriba. Esto te protege la columna a largo plazo.'},
+   ]},
+
+  // ── SÁBADO — DESCANSO ─────────────────────────────────────
+  {key:'sab',name:'Sábado',type:'rest',label:'Descanso',muscles:'Opcional HIIT si hay energía',color:'#333',warmup:[],exercises:[]},
+
+  // ── DOMINGO — DESCANSO ────────────────────────────────────
+  {key:'dom',name:'Domingo',type:'rest',label:'Descanso',muscles:'Recuperación total',color:'#333',warmup:[],exercises:[]},
+];
+
+// ============ MOTIVACIÓN ============
+const IA_MOTIV={
+  push:['No se construye un físico descansando. Se construye aquí.','El pecho y los tríceps que construyes hoy se ven el lunes en el espejo.','Empuja más que la semana pasada. Eso es todo lo que se pide.'],
+  pull:['La espalda ancha que construyes hoy te sostiene mañana.','Cada jalón cuenta. Cada rep cuenta. No dejes nada en la barra.','Tirón day: donde se construyen físicos de élite.'],
+  shoulders:['Hombros grandes = físico que domina cualquier cuarto. Hoy es el día.','Tus hombros son tu arma. Dales lo que merecen.','Deltoides 360° — el músculo que más te diferencia. Ponle todo.'],
+  rest:['Descansar es parte del plan. El músculo crece ahora.','Recuperación activa: el arma secreta de los que progresan.','Hoy no entrenas. Hoy creces. Son la misma cosa.'],
+};
+
+// ============ CONSEJOS ============
+const IA_CONSEJOS={
+  push:[
+    '🛡️ **Calienta los hombros antes de cualquier press** — band pull-aparts o rotaciones en polea. El manguito rotador es lo primero que se lesiona descalentado.',
+    '🛡️ **En press de banca: escápulas retraídas toda la serie** — protege el manguito y aumenta la activación del pecho. Si las escápulas se sueltan, el hombro absorbe la carga.',
+    '🛡️ **Tríceps: no extiendas 100% en extensiones** — deja un pequeño ángulo en el codo para no sobrecargar el tendón del tríceps. El ego mata las articulaciones.',
+  ],
+  pull:[
+    '🛡️ **Face pulls son obligatorios** — con tu hombro izquierdo, los face pulls equilibran el manguito y compensan el volumen de jalones. No los omitas.',
+    '🛡️ **En remo con mancuerna: espalda neutral siempre** — aunque tengas que bajar el peso. Un remo redondeado puede irritar la lumbar.',
+    '🛡️ **Jalones: sin columpio ni rebote** — el impulso del cuerpo transfiere la carga a la columna. Siéntate firme, pecho arriba.',
+  ],
+  shoulders:[
+    '🛡️ **Elevaciones laterales: peso moderado siempre** — el deltoides medio es un músculo pequeño. Si lo cargas de más, el trapecio compensa y pierdes el estímulo.',
+    '🛡️ **En press Arnold: core apretado durante todo el movimiento** — la lumbar se protege con tensión abdominal activa. No hiperextiendas al subir.',
+    '🛡️ **En prensa de pierna: glúteos pegados al asiento** — cuando el peso es mucho, la cadera rueda y la lumbar carga. Baja el peso y mantén contacto.',
+  ],
+};
+
+const IA_WARMUP_TIPS={
+  push:'Rotaciones de hombro hacia atrás × 20, press en polea al 40% × 15, extensiones de tríceps liviano × 15. Total: 4-5 min. Hombros calientes antes de cualquier press.',
+  pull:'Cat-cow × 10, jalones al 40% × 15, rotación externa con cuerda × 12/lado. Total: 4-5 min. No cargues la lumbar en el calentamiento.',
+  shoulders:'Rotación externa en polea × 15/lado, caminata 5 min, press Arnold liviano × 12. Total: 6 min. Activa el manguito desde el inicio.',
+  rest:'Hoy descansas. Estiramiento suave si quieres — nunca hasta el dolor.',
+};
+
+// ============ PESO ANÁLISIS ============
+function analizarPeso(ex,log){
+  const sc=log.sets.filter(s=>s.done&&s.reps!=='');
+  if(sc.length===0)return null;
+  const tMax=parseInt(ex.reps.split('-')[1]||ex.reps)||15;
+  const tMin=parseInt(ex.reps.split('-')[0]||ex.reps)||8;
+  const avg=sc.reduce((a,s)=>a+parseFloat(s.reps||0),0)/sc.length;
+  const allDone=sc.length===log.sets.length;
+  if(avg>=tMax&&allDone) return{tipo:'up',msg:`✅ Promedio ${avg.toFixed(0)} reps — por encima del rango (${ex.reps}) y todas las series completas. Súbele 2.5kg la próxima sesión.`};
+  if(avg>=tMin&&allDone) return{tipo:'keep',msg:`👌 Promedio ${avg.toFixed(0)} reps dentro del rango (${ex.reps}). Mantén el peso y enfócate en la técnica.`};
+  if(avg<tMin) return{tipo:'down',msg:`⚠️ Promedio ${avg.toFixed(0)} reps — por debajo del mínimo (${ex.reps}). Baja 2.5kg para trabajar con técnica limpia.`};
+  return{tipo:'keep',msg:`👌 Series parciales con ${avg.toFixed(0)} reps. Mantén el peso y completa todas las series la próxima vez.`};
+}
+
+// ============ TIMER ============
+let timerInterval=null,timerSeconds=180,timerTotal=180,timerPaused=false;
+
+function startTimer(exName){
+  timerSeconds=180;timerTotal=180;timerPaused=false;
+  document.getElementById('timerExName').textContent='Siguiente: '+exName;
+  document.getElementById('pauseBtn').textContent='Pausar';
+  document.getElementById('timerOverlay').classList.add('active');
+  updateTimerDisplay();
+  clearInterval(timerInterval);
+  timerInterval=setInterval(tickTimer,1000);
+}
+function tickTimer(){
+  if(timerPaused)return;
+  timerSeconds--;updateTimerDisplay();
+  if(timerSeconds<=0){
+    clearInterval(timerInterval);playBeep();
+    document.getElementById('timerNum').textContent='¡GO!';
+    setTimeout(()=>document.getElementById('timerOverlay').classList.remove('active'),1500);
+  }
+}
+function updateTimerDisplay(){
+  const m=Math.floor(timerSeconds/60),s=timerSeconds%60;
+  document.getElementById('timerNum').textContent=m+':'+(s<10?'0':'')+s;
+  const pct=timerSeconds/timerTotal;
+  const circ=2*Math.PI*80;
+  document.getElementById('timerCircle').style.strokeDashoffset=circ*(1-pct);
+  document.getElementById('timerCircle').style.stroke=timerSeconds<30?'#e8c547':timerSeconds<60?'#ff4500':'var(--day-color)';
+}
+function skipTimer(){clearInterval(timerInterval);document.getElementById('timerOverlay').classList.remove('active');}
+function pauseTimer(){timerPaused=!timerPaused;document.getElementById('pauseBtn').textContent=timerPaused?'Reanudar':'Pausar';}
+function addTime(s){timerSeconds=Math.min(timerSeconds+s,599);updateTimerDisplay();}
+function playBeep(){
+  try{
+    const ctx=new(window.AudioContext||window.webkitAudioContext)();
+    [0,150,300].forEach(d=>{
+      const o=ctx.createOscillator(),g=ctx.createGain();
+      o.connect(g);g.connect(ctx.destination);
+      o.frequency.value=880;o.type='sine';
+      g.gain.setValueAtTime(0,ctx.currentTime+d/1000);
+      g.gain.linearRampToValueAtTime(0.4,ctx.currentTime+d/1000+0.01);
+      g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+d/1000+0.4);
+      o.start(ctx.currentTime+d/1000);o.stop(ctx.currentTime+d/1000+0.5);
+    });
+  }catch(e){}
+}
+
+// ============ STATE ============
+let currentDay=0;
+const logs={};
+const expanded={};
+const restOverrides={};
+const displacedTo={};
+const displacedFrom={};
+
+function initLogs(){
+  DAYS.forEach((d,di)=>{
+    logs[di]={};
+    d.exercises.forEach((ex,ei)=>{
+      logs[di][ei]={sets:Array.from({length:ex.sets},()=>({weight:'',reps:'',done:false}))};
+    });
+  });
+}
+
+function isWeekend(di){return di===5||di===6;}
+function isEffectiveRest(di){return DAYS[di].type==='rest'||!!restOverrides[di];}
+
+function findNextTrainingSlot(fromDi){
+  for(let i=fromDi+1;i<DAYS.length;i++){if(!isWeekend(i))return i;}
+  return -1;
+}
+function markRestDay(di){
+  if(isWeekend(di)||DAYS[di].type==='rest')return;
+  restOverrides[di]=true;
+  if(displacedTo[di]!==undefined){const prev=displacedTo[di];delete displacedFrom[prev];}
+  const target=findNextTrainingSlot(di);
+  if(target!==-1){displacedTo[di]=target;displacedFrom[target]=di;}
+  else displacedTo[di]=-1;
+  buildNav();buildContent();
+}
+function undoRestDay(di){
+  delete restOverrides[di];
+  if(displacedTo[di]!==undefined){const t=displacedTo[di];delete displacedFrom[t];delete displacedTo[di];}
+  buildNav();buildContent();
+}
+
+function getProgress(di){
+  const d=DAYS[di];if(!d.exercises.length)return{done:0,total:0};
+  let done=0,total=0;
+  d.exercises.forEach((ex,ei)=>{if(logs[di][ei])logs[di][ei].sets.forEach(s=>{if(s.done)done++;total++;});});
+  return{done,total};
+}
+
+function buildNav(){
+  const ns=['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'];
+  document.getElementById('dayNav').innerHTML=DAYS.map((d,i)=>{
+    const hasDisplaced=displacedFrom[i]!==undefined;
+    const isOverride=!!restOverrides[i];
+    const labelBg=i===currentDay?d.color:'transparent';
+    const labelColor=i===currentDay?'#fff':'var(--text3)';
+    let labelText=d.label;
+    if(isOverride)labelText='Descanso';
+    else if(hasDisplaced){const src=displacedFrom[i];labelText=DAYS[src].label;}
+    return`<button class="day-btn${i===currentDay?' active':''}${hasDisplaced?' has-displaced':''}" onclick="switchDay(${i})" style="${i===currentDay?'--day-color:'+d.color:''}">
+      <div class="dn">${ns[i]}</div>
+      <div class="dd">${d.name.substring(0,3)}</div>
+      <div class="dt" style="background:${labelBg};color:${labelColor}">${labelText}</div>
+      <div class="displaced-dot"></div>
+    </button>`;
+  }).join('');
+}
+
+function buildContent(){
+  const di=currentDay;
+  const d=DAYS[di];
+  document.documentElement.style.setProperty('--day-color',d.color);
+  const content=document.getElementById('mainContent');
+
+  if(restOverrides[di]){
+    const target=displacedTo[di];
+    const targetName=target!==-1?DAYS[target].name:'la próxima semana';
+    content.innerHTML=`
+      <div class="day-hdr">
+        <div><div class="day-name">${d.name}</div><div class="day-sub">Descanso elegido</div></div>
+        <div class="day-badge" style="background:rgba(255,69,0,.1);color:#ff4500;border:1px solid rgba(255,69,0,.3)">Descanso</div>
+      </div>
+      <div class="rest-override">
+        <div class="ro-icon">😮‍💨</div>
+        <div class="ro-text">
+          <strong>Hoy descansas — sin culpa.</strong><br>
+          Tu sesión de <strong>${d.label}</strong> fue trasladada a <strong>${targetName}</strong>.
+          <span class="ro-undo" onclick="undoRestDay(${di})">↩ Deshacer — sí voy a entrenar hoy</span>
+        </div>
+      </div>
+      <div class="rest-view">
+        <div class="rest-icon">💤</div>
+        <div class="rest-title">Descanso Total</div>
+        <div class="rest-sub">El músculo crece cuando descansas, no cuando entrenas.<br>Come proteína, hidratate, duerme bien.</div>
+      </div>`;
+    return;
+  }
+
+  if(d.type==='rest'&&displacedFrom[di]!==undefined){
+    const srcDi=displacedFrom[di];
+    _buildWorkoutContent(content,di,srcDi,DAYS[srcDi],true);return;
+  }
+
+  if(d.type==='rest'){
+    const isSat=di===5;
+    content.innerHTML=`
+      <div class="day-hdr">
+        <div><div class="day-name">${d.name}</div><div class="day-sub">${d.muscles}</div></div>
+        <div class="day-badge" style="background:rgba(255,255,255,.05);color:#555;border:1px solid var(--border)">Descanso</div>
+      </div>
+      <div class="rest-view">
+        <div class="rest-icon">${isSat?'🎯':'😴'}</div>
+        <div class="rest-title">${isSat?'Tú decides':'Descanso Total'}</div>
+        <div class="rest-sub">${isSat?'Si tienes energía → 20 min HIIT.<br>Si estás cansado → descansas sin culpa.':'El músculo crece cuando descansas.<br>Come proteína, hidratate, duerme bien.'}</div>
+      </div>
+      <div class="ia-section">
+        <div class="ia-sec-title">⚡ Coach del día</div>
+        <div class="ia-resp-box visible" id="iaRespMain">${getRandomItem(IA_MOTIV.rest)}<br><br><em style="color:var(--text3);font-size:11px">Descansa bien. Mañana volvemos.</em></div>
+      </div>`;
+    return;
+  }
+
+  _buildWorkoutContent(content,di,di,d,false);
+}
+
+function _buildWorkoutContent(content,viewDi,srcDi,srcDay,isDisplaced){
+  const d=DAYS[viewDi];
+  document.documentElement.style.setProperty('--day-color',srcDay.color);
+  const{done,total}=getProgress(srcDi);
+  const pct=total?Math.round(done/total*100):0;
+  const totalSeries=srcDay.exercises.reduce((a,e)=>a+e.sets,0);
+
+  const displacedBanner=isDisplaced?`
+    <div class="displaced-banner">
+      <div class="db-icon">📅</div>
+      <div class="db-text">Sesión trasladada desde <strong>${DAYS[srcDi].name}</strong> — descansaste ese día. ¡Hoy la sacamos!</div>
+    </div>`:'';
+
+  // Science chips
+  const sci=srcDay.sciencia||{};
+  const sciHtml=`<div class="science-bar">
+    ${sci.series?`<div class="sci-chip">📊 <b>${sci.series}</b></div>`:''}
+    ${sci.freq?`<div class="sci-chip">🔁 <b>${sci.freq}</b></div>`:''}
+    ${sci.rec?`<div class="sci-chip">⏱ <b>${sci.rec}</b></div>`:''}
+  </div>`;
+
+  const warmupHtml=srcDay.warmup&&srcDay.warmup.length?`
+    <div class="sec-label" style="margin-top:4px">🔥 Calentamiento previo</div>
+    <div class="warmup-list">${srcDay.warmup.map(w=>`
+      <div class="wu-item"><div><div class="wu-n">${w.name}</div><div class="wu-d">${w.desc}</div></div><div class="wu-t">${w.time}</div></div>`).join('')}
+    </div>`:'';
+
+  const exHtml=srcDay.exercises.map((ex,ei)=>{
+    const log=logs[srcDi][ei];
+    const exDone=log.sets.filter(s=>s.done).length;
+    const isExp=expanded[`${srcDi}-${ei}`]||false;
+    const setsHtml=log.sets.map((s,si)=>`
+      <div class="set-row">
+        <div class="sn">${si+1}</div>
+        <input class="si" type="number" placeholder="kg" value="${s.weight}" min="0" step="0.5" oninput="updateLog(${srcDi},${ei},${si},'weight',this.value)">
+        <input class="si" type="number" placeholder="${ex.reps.includes('s')?'seg':'reps'}" value="${s.reps}" min="0" oninput="updateLog(${srcDi},${ei},${si},'reps',this.value)">
+        <button class="schk${s.done?' on':''}" onclick="toggleDone(${srcDi},${ei},${si},'${ex.name}')">✓</button>
+      </div>`).join('');
+    return`
+      <div class="ex-card${isExp?' expanded':''}" id="exc-${srcDi}-${ei}">
+        <div class="ex-hdr" onclick="toggleEx(${srcDi},${ei})">
+          <div class="ex-num">0${ei+1}</div>
+          <div class="ex-info"><div class="ex-name">${ex.name}</div><div class="ex-meta">${ex.sets} series · ${ex.reps} · ${ex.muscle}</div></div>
+          <div class="ex-right"><div class="ex-prg" id="ep-${srcDi}-${ei}" style="color:${exDone===ex.sets?srcDay.color:'var(--text3)'}">${exDone}/${ex.sets}</div><div class="chev">▼</div></div>
+        </div>
+        <div class="sets-area">
+          <div class="sets-th"><span>#</span><span>Peso kg</span><span>Reps</span><span style="text-align:center">✓</span></div>
+          ${setsHtml}
+          <div class="ex-tip">💡 ${ex.note}</div>
+          <div class="peso-box" id="pb-${srcDi}-${ei}"></div>
+          <button class="peso-btn" onclick="checkPeso(${srcDi},${ei})">⚖️ ¿Subo o mantengo el peso?</button>
+        </div>
+      </div>`;}).join('');
+
+  const motivMsg=getRandomItem(IA_MOTIV[srcDay.type]||IA_MOTIV.push);
+  const canRest=!isDisplaced&&!isWeekend(viewDi);
+  const restBtn=canRest?`<button class="rest-day-btn" onclick="markRestDay(${viewDi})"><span>😮‍💨</span> Hoy descanso — trasladar sesión al día siguiente</button>`:'';
+
+  content.innerHTML=`
+    <div class="day-hdr">
+      <div><div class="day-name">${isDisplaced?d.name+' →':''} ${srcDay.label}</div><div class="day-sub">${srcDay.muscles}</div></div>
+      <div class="day-badge" style="background:${srcDay.color}22;color:${srcDay.color};border:1px solid ${srcDay.color}44">${srcDay.label}</div>
+    </div>
+    ${displacedBanner}
+    ${sciHtml}
+    <div class="motiv" onclick="refreshMotiv(${srcDi})">
+      <div class="motiv-ref">↻ nuevo</div>
+      <div class="motiv-ttl" id="motivTtl">⚡ ${motivMsg}</div>
+    </div>
+    <div class="stats-bar">
+      <div class="stat"><div class="sv">${srcDay.exercises.length}</div><div class="sl">Ejercicios</div></div>
+      <div class="stat"><div class="sv">${totalSeries}</div><div class="sl">Series</div></div>
+      <div class="stat"><div class="sv" id="statDone" style="color:${srcDay.color}">${done}</div><div class="sl">Hechas</div></div>
+      <div class="stat"><div class="sv" id="statPct" style="color:${pct===100?srcDay.color:'var(--accent)'}">${pct}%</div><div class="sl">Completado</div></div>
+    </div>
+    ${warmupHtml}
+    <div class="sec-label">💪 Ejercicios</div>
+    ${exHtml}
+    <div class="ia-section">
+      <div class="ia-sec-title">⚡ IA Coach — Consejos del día</div>
+      <div class="ia-cards">
+        <div class="ia-card" onclick="showIAResp('lesion',${srcDi})"><span class="ic">🛡️</span><div><div class="il">No lesionarse</div><div class="is">Consejos del día</div></div></div>
+        <div class="ia-card" onclick="showIAResp('warmup',${srcDi})"><span class="ic">🔥</span><div><div class="il">Calentamiento</div><div class="is">Rutina previa</div></div></div>
+        <div class="ia-card" onclick="showIAResp('motiv',${srcDi})"><span class="ic">💪</span><div><div class="il">Motivación</div><div class="is">Mensaje de fuerza</div></div></div>
+        <div class="ia-card" onclick="showIAResp('pesos',${srcDi})"><span class="ic">⚖️</span><div><div class="il">Análisis pesos</div><div class="is">Toda la sesión</div></div></div>
+      </div>
+      <div class="ia-resp-box" id="iaRespMain"></div>
+      <div class="ia-dismiss" id="iaDismiss" onclick="hideIAResp()" style="display:none">Cerrar ✕</div>
+    </div>
+    <button class="finish-btn" onclick="finishDay(${srcDi})">✅ Marcar sesión completada</button>
+    ${restBtn}`;
+}
+
+function showIAResp(tipo,di){
+  const d=DAYS[di];
+  const box=document.getElementById('iaRespMain');
+  const dismiss=document.getElementById('iaDismiss');
+  box.className='ia-resp-box visible';dismiss.style.display='block';
+  let txt='';
+  if(tipo==='lesion') txt=getRandomItem(IA_CONSEJOS[d.type]||IA_CONSEJOS.push);
+  else if(tipo==='warmup') txt='🔥 <strong>Calentamiento para hoy:</strong><br><br>'+(IA_WARMUP_TIPS[d.type]||'Calienta 5 min antes de empezar.');
+  else if(tipo==='motiv') txt='⚡ <strong>'+getRandomItem(IA_MOTIV[d.type]||IA_MOTIV.push)+'</strong>';
+  else if(tipo==='pesos'){
+    const r=d.exercises.map((ex,ei)=>{
+      if(!logs[di][ei])return null;
+      const res=analizarPeso(ex,logs[di][ei]);
+      if(!res)return null;
+      return`<strong>${ex.name}:</strong> ${res.msg}`;
+    }).filter(Boolean);
+    txt=r.length?r.join('<br><br>'):'Aún no hay datos. Completa algunas series primero.';
+  }
+  box.innerHTML=txt;
+}
+function hideIAResp(){
+  document.getElementById('iaRespMain').className='ia-resp-box';
+  document.getElementById('iaDismiss').style.display='none';
+}
+function checkPeso(di,ei){
+  const ex=DAYS[di].exercises[ei];
+  const pb=document.getElementById(`pb-${di}-${ei}`);
+  const r=analizarPeso(ex,logs[di][ei]);
+  if(!r){pb.className='peso-box keep visible';pb.textContent='Completa al menos una serie con reps para analizar.';return;}
+  pb.className=`peso-box ${r.tipo} visible`;pb.textContent=r.msg;
+}
+function refreshMotiv(srcDi){
+  const d=DAYS[srcDi];
+  const el=document.getElementById('motivTtl');
+  if(el)el.textContent='⚡ '+getRandomItem(IA_MOTIV[d.type]||IA_MOTIV.push);
+}
+function getRandomItem(arr){return arr[Math.floor(Math.random()*arr.length)];}
+function switchDay(i){currentDay=i;buildNav();buildContent();}
+function toggleEx(di,ei){
+  const key=`${di}-${ei}`;expanded[key]=!expanded[key];
+  const card=document.getElementById(`exc-${di}-${ei}`);
+  if(card)card.classList.toggle('expanded',expanded[key]);
+}
+function updateLog(di,ei,si,field,val){logs[di][ei].sets[si][field]=val;updateStats();}
+function toggleDone(di,ei,si,exName){
+  const s=logs[di][ei].sets[si];s.done=!s.done;
+  const btn=document.querySelectorAll(`#exc-${di}-${ei} .schk`)[si];
+  if(btn)btn.classList.toggle('on',s.done);
+  const prg=document.getElementById(`ep-${di}-${ei}`);
+  const ex=DAYS[di].exercises[ei];
+  const exDone=logs[di][ei].sets.filter(x=>x.done).length;
+  if(prg){prg.textContent=`${exDone}/${ex.sets}`;prg.style.color=exDone===ex.sets?DAYS[di].color:'var(--text3)';}
+  updateStats();
+  const nextEx=ei+1<DAYS[di].exercises.length?DAYS[di].exercises[ei+1].name:ex.name;
+  if(s.done)startTimer(nextEx);
+}
+function updateStats(){
+  const srcDi=displacedFrom[currentDay]!==undefined?displacedFrom[currentDay]:currentDay;
+  const{done,total}=getProgress(srcDi);
+  const pct=total?Math.round(done/total*100):0;
+  const sd=document.getElementById('statDone');
+  const sp=document.getElementById('statPct');
+  if(sd)sd.textContent=done;
+  if(sp){sp.textContent=pct+'%';sp.style.color=pct===100?DAYS[srcDi].color:'var(--accent)';}
+}
+function finishDay(srcDi){
+  if(srcDi===undefined)srcDi=currentDay;
+  const{done,total}=getProgress(srcDi);
+  alert(done===total?'🔥 ¡Sesión al 100%! Así se construye el físico, crack.':'✅ Sesión registrada: '+done+'/'+total+' series. ¡Buen trabajo Nico!');
+}
+function setTodayLabel(){
+  const days=['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
+  const d=new Date();
+  document.getElementById('todayLabel').textContent=days[d.getDay()];
+  const map={1:0,2:1,3:2,4:3,5:4,6:5,0:6};
+  currentDay=map[d.getDay()];
+}
+
+initLogs();
+setTodayLabel();
+buildNav();
+buildContent();
+</script>
+</body>
+</html>
